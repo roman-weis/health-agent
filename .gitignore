@@ -1,10 +1,199 @@
-# Python-generated files
+# =====================================================================
+# health-agent .gitignore
+# Öffentliches Repo: Es dürfen KEINE Secrets und KEINE Gesundheitsdaten
+# ins Repo. Im Zweifel ignorieren und gezielt per "!" freigeben.
+# Prüfen, warum eine Datei ignoriert wird:  git check-ignore -v <pfad>
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# 1. Secrets und Zugangsdaten
+# ---------------------------------------------------------------------
+.env
+.env.*
+*.env
+!.env.example
+
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+*.jks
+*.keystore
+*.gpg
+*.asc
+id_rsa*
+id_ed25519*
+*.ppk
+secrets/
+secret*.json
+credentials*.json
+*credentials*
+*service-account*.json
+token*.json
+*.token
+.netrc
+.pypirc
+*.session
+*.session-journal
+
+# ---------------------------------------------------------------------
+# 2. Gesundheitsdaten, Exporte und Datenbanken
+# ---------------------------------------------------------------------
+# Datenordner (überall im Baum)
+data/
+datasets/
+exports/
+export/
+raw/
+imports/
+uploads/
+private/
+personal/
+labs/
+befunde/
+backups/
+
+# Datenbanken
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite*
+*.duckdb
+*.duckdb.wal
+*.dump
+*.sql.gz
+pgdata/
+
+# Exportformate (Health Auto Export, Apple Health, Laborbefunde, Tabellen)
+*.json
+*.jsonl
+*.ndjson
+*.csv
+*.tsv
+*.xml
+*.pdf
+*.xlsx
+*.xls
+*.ods
+*.parquet
+*.feather
+*.arrow
+*.pkl
+*.pickle
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.gpx
+*.fit
+*.tcx
+*.ics
+*.vcf
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.gz
+
+# Bilder und Scans (Screenshots von Apps oder Befunden); Doku-Bilder unter docs/ erlaubt
+*.png
+*.jpg
+*.jpeg
+*.heic
+*.heif
+*.gif
+*.webp
+*.tif
+*.tiff
+!docs/**/*.png
+!docs/**/*.jpg
+!docs/**/*.svg
+
+# Notebooks speichern Ausgaben (also Daten) mit
+*.ipynb
+.ipynb_checkpoints/
+
+# Synthetische Testdaten sind erlaubt, aber NUR hier
+!tests/fixtures/**/*.json
+!tests/fixtures/**/*.jsonl
+!tests/fixtures/**/*.csv
+!tests/fixtures/**/*.xml
+!tests/fixtures/**/*.pdf
+
+# ---------------------------------------------------------------------
+# 3. Logs, Traces und LLM-Verläufe (enthalten Prompts mit Gesundheitsdaten)
+# ---------------------------------------------------------------------
+*.log
+logs/
+log/
+traces/
+runs/
+transcripts/
+conversations/
+chat_history/
+.langsmith/
+.langfuse/
+wandb/
+mlruns/
+
+# ---------------------------------------------------------------------
+# 4. Python, uv und Tools
+# ---------------------------------------------------------------------
 __pycache__/
-*.py[oc]
+*.py[cod]
+*$py.class
 build/
 dist/
 wheels/
-*.egg-info
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+.python-version.local
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyright/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.tox/
+.nox/
+.cache/
+.hypothesis/
 
-# Virtual environments
-.venv
+# ---------------------------------------------------------------------
+# 5. Editoren, Betriebssystem, lokale Agent-Einstellungen
+# ---------------------------------------------------------------------
+.idea/
+.vscode/
+*.code-workspace
+*.swp
+*.swo
+*~
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+.claude/settings.local.json
+.claude/*.local.*
+
+# ---------------------------------------------------------------------
+# 6. Temporäres
+# ---------------------------------------------------------------------
+tmp/
+temp/
+scratch/
+*.tmp
+*.bak
+*.orig
