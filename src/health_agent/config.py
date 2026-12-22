@@ -16,11 +16,13 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
         env_file_encoding="utf-8",
+        env_ignore_empty=True,  # leere Werte wie `OPENAI_API_KEY=` gelten als fehlend
         extra="ignore",
     )
 
     database_url: str
     openai_api_key: SecretStr
+    openai_model: str
 
     @field_validator("database_url")
     @classmethod
