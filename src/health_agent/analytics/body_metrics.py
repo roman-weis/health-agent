@@ -11,21 +11,21 @@ class Sex(StrEnum):
 
 
 class BodyMeasurements(BaseModel):
-    """Rohmaße aus Maßband und Waage."""
+    """Raw measurements from tape measure and scale."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    sex: Sex = Field(description="Biologisches Geschlecht, bestimmt die Formelvariante")
-    weight_kg: float = Field(ge=30, le=200, description="Körpergewicht in kg")
-    height_cm: float = Field(ge=50, le=250, description="Körpergröße in cm")
+    sex: Sex = Field(description="Biological sex, selects the formula variant")
+    weight_kg: float = Field(ge=30, le=200, description="Body weight in kg")
+    height_cm: float = Field(ge=50, le=250, description="Body height in cm")
     waist_cm: float = Field(
-        ge=40, le=200, description="Taillenumfang in cm, auf Nabelhöhe"
+        ge=40, le=200, description="Waist circumference in cm, at navel height"
     )
     hip_cm: float | None = Field(
-        default=None, ge=50, le=200, description="Hüftumfang in cm"
+        default=None, ge=50, le=200, description="Hip circumference in cm"
     )
     neck_cm: float | None = Field(
-        default=None, ge=20, le=70, description="Halsumfang in cm"
+        default=None, ge=20, le=70, description="Neck circumference in cm"
     )
 
     @property
@@ -35,32 +35,33 @@ class BodyMeasurements(BaseModel):
     @model_validator(mode="after")
     def _check_plausibility(self) -> Self:
         if self.neck_cm is not None and self.neck_cm >= self.waist_cm:
-            raise ValueError("neck_cm muss kleiner als waist_cm sein")
+            raise ValueError("neck_cm must be smaller than waist_cm")
         if self.waist_cm >= self.height_cm:
-            raise ValueError("waist_cm muss kleiner als height_cm sein")
+            raise ValueError("waist_cm must be smaller than height_cm")
         return self
 
 
 class BodyMetrics(BaseModel):
-    """Berechnete Indizes. `None` heißt: dafür fehlte ein Maß."""
+    """Calculated metrics. `None` means a required measurement was missing."""
 
     model_config = ConfigDict(frozen=True)
 
-    bmi: float = Field(description="Body-Mass-Index in kg/m²")
-    whtr: float = Field(description="Taille-zu-Größe-Verhältnis")
-    whr: float | None = Field(description="Taille-Hüft-Verhältnis, braucht hip_cm")
+    bmi: float = Field(description="Body mass index in kg/m²")
+    whtr: float = Field(description="Waist-to-height ratio")
+    whr: float | None = Field(description="Waist-to-hip ratio, requires hip_cm")
     absi: float = Field(
-        description="A Body Shape Index (Rohwert, ohne z-Wert nicht einzuordnen)"
+        description="A Body Shape Index (raw value, not interpretable without a z-score)"
     )
     bri: float = Field(description="Body Roundness Index")
-    rfm_percent: float = Field(description="Relative Fat Mass, Körperfett in %")
+    rfm_percent: float = Field(description="Relative Fat Mass, body fat in %")
     navy_body_fat_percent: float | None = Field(
-        description="Körperfett in % nach US-Navy-Formel, braucht neck_cm "
-        "(Frauen zusätzlich hip_cm)"
+        description="Body fat in % by the US Navy formula, requires neck_cm "
+        "(women: also hip_cm)"
     )
 
 
 def compute_body_metrics(measurements: BodyMeasurements) -> BodyMetrics:
+    """Calculate all metrics, rounded for display."""
     m = measurements
     whr = None
     if m.hip_cm is not None:
@@ -94,14 +95,14 @@ def compute_waist_to_hip_ratio(waist_cm: float, hip_cm: float) -> float:
 def compute_a_body_shape_index(
     waist_cm: float, weight_kg: float, height_m: float
 ) -> float:
-    """ABSI nach Krakauer: Taille und Größe in Metern."""
+    """ABSI by Krakauer; waist and height in meters."""
     bmi = compute_body_mass_index(weight_kg, height_m)
     waist_m = waist_cm / 100
     return waist_m / (bmi ** (2 / 3) * sqrt(height_m))
 
 
 def compute_body_roundness_index(waist_cm: float, height_cm: float) -> float:
-    """BRI nach Thomas; einheitenfrei, solange beide Längen gleich gemessen sind."""
+    """BRI by Thomas; unitless as long as both lengths use the same unit."""
     return 364.2 - 365.5 * sqrt(1 - (waist_cm / (pi * height_cm)) ** 2)
 
 
@@ -117,7 +118,7 @@ def compute_navy_body_fat_percent(
     neck_cm: float | None,
     hip_cm: float | None,
 ) -> float | None:
-    """US-Navy-Formel (Hodgdon/Beckett), metrische Variante mit Längen in cm."""
+    """US Navy formula (Hodgdon/Beckett), metric variant with lengths in cm."""
     if neck_cm is None:
         return None
     if sex is Sex.MALE:
